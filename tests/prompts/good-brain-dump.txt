@@ -1,0 +1,8 @@
+# Test: Rich Input → Draft-and-Critique Mode
+# Expected: Triggers Draft-and-Critique mode (rich input, multiple sentences, technical details)
+# Expected: Pre-selects Tech Debt type (performance/refactoring language)
+# Expected: Produces structured ticket with minimal gaps (most sections derivable from input)
+
+Write a ticket for this:
+
+Our autosync job processes integrations sequentially and at 3000+ companies it's hitting the 1-hour timeout. We need to parallelize it using errgroup with bounded concurrency (limit 20). This affects the accounting team who relies on daily syncs completing on time. We should add atomic counters for job-level metrics and set a 2-hour activeDeadlineSeconds on the Helm cronjob. The main risk is data corruption from concurrent processing — we need to make sure that doesn't happen.

@@ -1,0 +1,6 @@
+# Test: Vague Input → Interview Mode
+# Expected: Triggers Interview mode (fewer than 3 sentences, no structured content)
+# Expected: Skill asks clarifying questions starting with "Who benefits from this?"
+# Expected: Does NOT jump straight to drafting
+
+Write a ticket for fixing the sync thing

@@ -1,0 +1,9 @@
+# Test: Bad Existing Ticket → Analyzer Full Rewrite
+# Expected: Scores below 5 (missing User Story format, no AC, no DoD, no rollback plan)
+# Expected: Proposes a full rewrite with all required sections
+# Expected: Detects as Infrastructure/Ops type
+
+Analyze this ticket:
+
+Summary: Add S2S Auth Credentials to AWS for Accounting Integrations
+Description: Adding S2S Internal Auth Token generation to Accounting Integrations, and will deprecate our use of Okta. This requires adding the S2S internal Auth client secrets to AWS Secrets manager for the respective environments (Staging, Tour, Production)
