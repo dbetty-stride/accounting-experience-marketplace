@@ -1,0 +1,9 @@
+# Test: Chaos-to-Ticket with Vague Description (Low Signal)
+# Expected: Classifies as brain dump, declares interpretation
+# Expected: Signal assessment: Low — not enough for a bug ticket
+# Expected: Produces spike template with investigation question and timebox
+# Expected: Does NOT force universal skeleton on a spike
+
+Make a ticket for this:
+
+Something is wrong with the Xero sync for some customers. A few people have complained but we're not sure what's happening. It might be related to the token refresh changes we made last sprint, or it could be a Xero API issue. Nobody has had time to look into it yet.

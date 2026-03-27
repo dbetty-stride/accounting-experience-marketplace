@@ -1,0 +1,19 @@
+# Test: Chaos-to-Ticket with Error Log (High Signal)
+# Expected: Classifies as error log, declares interpretation
+# Expected: Signal assessment: High — enough for a bug ticket
+# Expected: Produces full bug ticket with repro steps, actual vs expected
+# Expected: Stack trace preserved in Dev Notes
+
+Turn this into a ticket:
+
+ERROR 2026-03-25 14:32:01.847 [sync-worker-3] SyncPayrollBatch: context deadline exceeded
+  goroutine 142 [running]:
+  internal/business/syncs.go:287 +0x1a4
+  internal/business/syncs.go:142 +0x8f
+  internal/workers/batch.go:56 +0x3c
+
+Customer: Acme Corp (company_id: 12847)
+Batch: payroll-2026-03-25-batch-7
+Employee count: 1,247
+Environment: Production
+Last successful sync: 2026-03-24 (with 892 employees — new hires pushed it over)

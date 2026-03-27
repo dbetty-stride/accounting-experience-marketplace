@@ -1,0 +1,18 @@
+# Test: Chaos-to-Ticket with Multi-Problem Slack Thread
+# Expected: Classifies as Slack thread, declares interpretation
+# Expected: Triage identifies 2-3 distinct problems
+# Expected: Developer picks which to ticket
+# Expected: Each selected problem gets a structured ticket
+# Expected: Noise (reactions, tangents) is discarded
+
+Turn this Slack thread into tickets:
+
+Alice (10:14 AM): The batch sync for Acme Corp failed again this morning. Context deadline exceeded.
+Bob (10:15 AM): Which environment?
+Alice (10:15 AM): Production. Same error we saw last week.
+Carol (10:18 AM): I'm also seeing that the QBO token refresh is failing silently for EOR customers. No error in the logs, just a 401 on the next API call.
+Alice (10:19 AM): Oh that's a separate issue. The sync timeout is specifically for large batches (1000+ employees).
+Dave (10:22 AM): +1 on the QBO thing, saw it yesterday too
+Bob (10:25 AM): Also unrelated but can someone look at the dashboard? The sync count chart hasn't updated since Friday.
+Carol (10:26 AM): Yeah the metrics pipeline might be lagging. Low priority though.
+Alice (10:30 AM): Let's focus on the sync timeout first, it's blocking Acme Corp's payroll.
