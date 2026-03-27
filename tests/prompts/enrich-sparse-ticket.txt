@@ -1,0 +1,7 @@
+# Test: Enricher with Hierarchy — Sparse Ticket
+# Expected: Walks up to parent/epic, fetches Confluence pages
+# Expected: Injects business context into Context section
+# Expected: Marks all enriched content with [ENRICHED: source]
+# Expected: Prompts for Google Doc paste if found in hierarchy
+
+Enrich this ticket: AET-1137

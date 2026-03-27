@@ -1,0 +1,10 @@
+# Test: Enricher with No Hierarchy — Orphan Ticket
+# Expected: Attempts hierarchy walk, finds no parents
+# Expected: Searches GitHub, may find no PRs
+# Expected: Reports "No additional context found" without failing
+# Expected: Does NOT produce empty enrichments or crash
+
+Enrich this ticket:
+
+Summary: Fix the sync timeout issue
+Description: The sync is timing out for some customers. Need to investigate and fix.

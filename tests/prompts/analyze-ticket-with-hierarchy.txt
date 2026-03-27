@@ -1,0 +1,8 @@
+# Test: Enhanced Analyzer with Hierarchy Research
+# Expected: Walks up hierarchy during research step
+# Expected: Fetches Confluence pages from hierarchy (hierarchy budget)
+# Expected: Also follows links in ticket description (description budget, separate)
+# Expected: Uses [ENRICHED: source] for external research, [SUGGESTED] for rewrites
+# Expected: Scorecard and rewrite quality at least as good as Phase 1
+
+Analyze this ticket: AET-1137
