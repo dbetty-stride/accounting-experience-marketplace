@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "jira-ticket-writer",
-      "source": ".",
+      "source": "./",
       "description": "Tools for writing, analyzing, and refining Jira tickets with consistent structure and quality",
       "version": "1.0.0"
     }
