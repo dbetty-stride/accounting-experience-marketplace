@@ -101,7 +101,7 @@ Step 3 (Research): Follow up to 3 links found in the ticket description. Use fin
 
 ### Enhanced Behavior (Phase 2)
 
-Step 3 (Research) becomes:
+Step 3 (Research) is replaced in its entirety with the following 6 sub-steps (sub-step 5 preserves the original Phase 1 link-following behavior):
 1. Walk up the Jira hierarchy (same logic as enricher, per `references/research-strategy.md`)
 2. Fetch reachable Confluence pages from the hierarchy (up to 3 pages, hierarchy budget)
 3. Search GitHub for PRs referencing ticket key and parent/epic keys
