@@ -17,7 +17,7 @@ Phase 3 adds a `chaos-to-ticket` skill that converts unstructured input — Slac
 
 | File | Purpose |
 |------|---------|
-| `skills/chaos-to-ticket/SKILL.md` | Chaos-to-ticket skill — classify, triage, assess, draft |
+| `skills/jira-chaos-to-ticket/SKILL.md` | Chaos-to-ticket skill — classify, triage, assess, draft |
 | `references/spike-template.md` | Spike template for low-signal investigation tickets |
 | `commands/chaos-to-ticket.md` | Slash command: `/chaos-to-ticket` |
 | `tests/prompts/chaos-slack-thread.txt` | Test: multi-problem Slack thread |
@@ -31,24 +31,31 @@ Phase 3 adds a `chaos-to-ticket` skill that converts unstructured input — Slac
 description: Turn unstructured chaos (Slack threads, error logs, brain dumps) into structured Jira tickets
 ---
 
-Use the chaos-to-ticket skill to process this: $ARGUMENTS
+Use the jira-chaos-to-ticket skill to process this: $ARGUMENTS
 ```
 
 ### Modified Files
 
 | File | Change |
 |------|--------|
-| `.claude-plugin/plugin.json` | Bump version to 1.2.0, add "chaos-to-ticket" to description |
+| `.claude-plugin/plugin.json` | Bump version to 1.2.0, update description to include chaos-to-ticket |
+| `.claude-plugin/marketplace.json` | Bump version to 1.2.0, update description (also catch up Phase 2 updates that were missed) |
+| `references/scoring-rubric.md` | Add chaos-to-ticket and enricher to the "Usage by Skill" section |
 
 ### Unchanged Files
 
-All existing skills (writer, analyzer, refiner, enricher), references (universal skeleton, scoring rubric, research strategy, type-specific templates, good examples), existing commands, and existing test prompts remain unchanged.
+All existing skills (writer, analyzer, refiner, enricher), references (universal skeleton, research strategy, type-specific templates, good examples), existing commands, and existing test prompts remain unchanged.
 
-## Skill Design: chaos-to-ticket
+## Skill Design: jira-chaos-to-ticket
 
-### Trigger Description (YAML frontmatter)
+### YAML Frontmatter
 
-`"Use when the user has unstructured input that needs to become a Jira ticket — Slack threads, error logs, stack traces, brain dumps, or vague problem descriptions. Triggers on: 'turn this into a ticket', 'make a ticket from this', 'this Slack thread needs a ticket', or when the user pastes chaotic/unstructured content and wants it actionable."`
+```yaml
+---
+name: jira-chaos-to-ticket
+description: "Use when the user has unstructured input that needs to become a Jira ticket — Slack threads, error logs, stack traces, brain dumps, or vague problem descriptions. Triggers on: 'turn this into a ticket', 'make a ticket from this', 'this Slack thread needs a ticket', or when the user pastes chaotic/unstructured content and wants it actionable. Do NOT use when the developer has already identified a single clear problem and ticket type — use the jira-ticket-writer instead."
+---
+```
 
 ### Key Distinction from Writer Skill
 
@@ -160,9 +167,21 @@ Incorporate feedback and re-present until approved.
 Always offer to create the ticket(s) in Jira.
 - summary = condensed capability or goal, under 120 characters
 - description = full ticket as markdown
-- issuetype = mapped from ticket type (Story, Bug, Task, Spike if available)
+- issuetype = mapped from ticket type: Feature → Story, Bug → Bug, Infra/Tech Debt → Task, Spike → Task with `spike` label (the one exception to the no-labels rule, so spikes are identifiable)
 - Labels, components, priority are NOT set — left for the developer
 - Graceful MCP fallback if tools unavailable
+
+### Reference File Loading
+
+| Step | Files Loaded |
+|------|-------------|
+| Step 6 (Enricher Research) | `references/research-strategy.md` |
+| Step 7 (Draft — structured ticket) | `references/universal-skeleton.md` + relevant `references/type-*.md` |
+| Step 7 (Draft — spike) | `references/spike-template.md` |
+
+### Multi-Problem Flow
+
+When triage identifies multiple problems and the developer selects more than one, process each problem serially through Steps 4-9 (assess, duplicate check, enrich, draft, review, push) before starting the next one. This matches the one-at-a-time pattern used by the refiner.
 
 ### Key Constraints
 
@@ -217,6 +236,14 @@ The Phase 2 routing rule is extended:
 - User wants **scoring and a rewrite** → analyzer
 - User wants **targeted fixes** → refiner
 - User wants to **write a ticket from known requirements** → writer
+
+### Disambiguation: chaos-to-ticket vs. writer
+
+The writer's Draft-and-Critique mode also accepts pasted text. The key distinction:
+- If the input is a **single-author description of a known problem** and the developer already knows what the ticket should be → **writer**
+- If the input contains **multiple authors, multiple problems, error logs, or the developer explicitly doesn't know what the ticket should be** → **chaos-to-ticket**
+- If the developer says "turn this into a ticket" with a Slack thread → **chaos-to-ticket**
+- If the developer says "write a ticket for this" with a coherent description → **writer**
 
 ## Test Scenarios
 
