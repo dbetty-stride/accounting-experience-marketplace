@@ -13,7 +13,7 @@ Fetches an existing Jira ticket, scores it against the quality rubric, and propo
 
 Accept a Jira issue key (e.g., `AET-1077`) or a full Jira URL. Extract the issue key from the URL if needed.
 
-Fetch with `jira_tech_get_issue` or `jira_get_issue`, requesting these fields: `summary`, `description`, `issuetype`, `status`, `labels`, `priority`.
+Fetch with `jira_tech_get_issue` or `jira_get_issue`, requesting these fields: `summary`, `description`, `issuetype`, `status`, `labels`, `priority`, `parent`, `issuelinks`.
 
 **Fallback:** If MCP tools are unavailable, ask the developer to paste the ticket's summary and description directly.
 
@@ -31,16 +31,27 @@ Always show the scorecard BEFORE the rewrite so the developer understands what c
 
 ---
 
-## Step 3 — Research Linked Resources
+## Step 3 — Research Context
 
-Scan the ticket description for links (Confluence pages, other Jira tickets, URLs).
+Read `references/research-strategy.md` and follow the research process:
 
-Follow up to 3 links:
-- Confluence URLs: use `confluence_get_page` to fetch page content.
-- Jira issue keys or URLs: use `jira_get_issue` to fetch the related ticket.
-- Other URLs: note them for Dev Notes but do not follow.
+1. **Walk up the Jira hierarchy** — follow parent links until no more parents (max 5 levels). Track visited issue keys to prevent circular references. At each level, collect summary, description, and linked URLs.
+2. **Fetch Confluence pages from the hierarchy** — up to 3 pages (hierarchy budget). Prioritize pages linked from the highest level. Use content to enrich Context and Capability sections.
+3. **Search GitHub** — use `search_pull_requests` with the ticket key as query. Also search parent/epic keys. If found, extract title, description, changed files, merge status. If GitHub MCP is unavailable, skip gracefully.
+4. **Detect unreachable links** — for Google Docs or other SSO-gated URLs, prompt the developer to paste the relevant sections. Mark pasted content as `[ENRICHED: prod doc via user]`. If declined, include the link in Dev Notes.
+5. **Follow links in the ticket description** — up to 3 links (description budget, separate from hierarchy budget). This preserves the Phase 1 research behavior.
+6. **Use all findings** to inform the rewrite in Step 4.
 
-Use findings to enrich the Context and Dev Notes sections of the proposed rewrite. If no links are found, skip this step.
+---
+
+## Marker Rules
+
+The analyzer uses two markers with distinct meanings:
+
+- `[SUGGESTED]` — content rewritten from the original ticket (Phase 1 behavior, unchanged)
+- `[ENRICHED: source]` — content injected from external research (hierarchy, Confluence, GitHub, pasted docs)
+
+If a suggested rewrite incorporates enriched context, use `[ENRICHED: source]` since provenance is the more important signal. A developer needs to know "where did this come from?" more than "was this rewritten?"
 
 ---
 
@@ -92,6 +103,8 @@ Always offer to update the ticket in Jira after the developer approves.
 - `[SUGGESTED]` markers are mandatory on all inferred content.
 - Research step is bounded: follow a maximum of 3 links.
 - Scorecard must appear before the rewrite.
+- Research uses two separate Confluence budgets: hierarchy (3 pages) and description (3 links).
+- `[ENRICHED: source]` markers are used for content from external research; `[SUGGESTED]` for rewritten content.
 
 ---
 
@@ -105,3 +118,4 @@ Always offer to update the ticket in Jira after the developer approves.
 | `references/type-bug.md` | Bug-specific sections: Reproduction Steps, Actual vs. Expected, Environment |
 | `references/type-infra.md` | Infra-specific sections: Affected Services, Rollback Plan, Verification Steps |
 | `references/type-techdebt.md` | Tech Debt sections: Current State, Why Now |
+| `references/research-strategy.md` | Shared research logic: hierarchy walk, Confluence fetch, GitHub search, enrichment marking, boundaries |
