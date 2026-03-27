@@ -72,6 +72,12 @@ Uses this rubric to prioritize fixes. For tickets scoring 5–7, proposes target
 ### Writer
 Uses this rubric as a template when generating new tickets. Ensures all high and medium weight sections are present and "good" before outputting.
 
+### Enricher
+Does not score directly. Adds context to tickets that the other skills then evaluate. The rubric's section definitions help the enricher determine which sections are "thin" and need enrichment.
+
+### Chaos-to-Ticket
+Uses this rubric indirectly when drafting structured tickets (high/medium signal). The universal skeleton sections and their quality criteria guide the extraction of persona, capability, context, and AC from unstructured input. Does not apply the rubric to spike templates.
+
 ## Examples
 
 ### Example 1: Well-Scored Ticket (Score: 10)
