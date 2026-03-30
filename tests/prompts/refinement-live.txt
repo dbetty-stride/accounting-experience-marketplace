@@ -1,0 +1,7 @@
+# Test: Refinement Live Mode — Team Walkthrough
+# Expected: Runs in live mode (keyword "the team is here")
+# Expected: Walks through sections one at a time
+# Expected: Pauses after each section for team input
+# Expected: Presents complete refined ticket at end with open questions
+
+The team is here, let's refine AET-1137

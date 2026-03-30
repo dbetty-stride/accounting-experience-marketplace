@@ -1,0 +1,7 @@
+# Test: Refinement Prep Mode — Single Ticket
+# Expected: Runs in prep mode (keyword "prep")
+# Expected: Fetches ticket, scores it, researches hierarchy
+# Expected: Produces scorecard + draft + questions for the team
+# Expected: Presents output for developer review before sharing
+
+Prep for refinement: AET-1137

@@ -1,0 +1,8 @@
+# Test: Refinement Prep Mode — Multiple Tickets
+# Expected: Runs in prep mode (multiple keys)
+# Expected: Processes all three tickets
+# Expected: Produces prioritized refinement agenda (worst-scored first)
+# Expected: Tickets scoring 8+ flagged as "quick confirmation only"
+# Expected: Total estimated session time shown
+
+Prep for refinement: AET-1137 AET-1138 AET-1077
