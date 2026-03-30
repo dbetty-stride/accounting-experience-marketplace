@@ -24,12 +24,12 @@ This skill directly addresses three objections to refinement:
 |------|---------|
 | `skills/jira-refinement-facilitator/SKILL.md` | Refinement facilitator skill — prep and live modes |
 | `references/refinement-guide.md` | Facilitation logic: pacing rules, disagreement capture, section walkthrough order |
-| `commands/refine-session.md` | Slash command: `/refine-session` |
+| `commands/refinement-session.md` | Slash command: `/refinement-session` |
 | `tests/prompts/refinement-prep-single.txt` | Test: prep mode with one ticket |
 | `tests/prompts/refinement-prep-batch.txt` | Test: prep mode with multiple tickets |
 | `tests/prompts/refinement-live.txt` | Test: live mode walkthrough |
 
-### Command Content: refine-session.md
+### Command Content: refinement-session.md
 
 ```markdown
 ---
@@ -39,12 +39,15 @@ description: Facilitate team ticket refinement — prep analysis or live guided 
 Use the jira-refinement-facilitator skill to facilitate refinement: $ARGUMENTS
 ```
 
+**Note:** Command is `/refinement-session` (not `/refine-session`) to avoid prefix collision with the existing `/refine-ticket` command.
+
 ### Modified Files
 
 | File | Change |
 |------|--------|
 | `.claude-plugin/plugin.json` | Bump version to 1.3.0, add "facilitating refinement" to description |
 | `.claude-plugin/marketplace.json` | Bump version to 1.3.0, update description |
+| `references/scoring-rubric.md` | Add facilitator to the "Usage by Skill" section |
 
 ### Unchanged Files
 
@@ -65,20 +68,21 @@ description: "Use when a ticket or set of tickets needs group refinement — ali
 
 | Signal | Mode |
 |--------|------|
-| Developer says "prep", "before the meeting", or provides multiple ticket keys | **Prep** |
-| Developer says "let's refine this", "we're in a meeting", or provides a single ticket | **Live** |
-| Ambiguous | Ask: "Are you prepping for a meeting, or is the team here now?" |
+| Developer says "prep", "before the meeting", "prepare for refinement" | **Prep** |
+| Developer says "let's refine this now", "we're in a meeting", "the team is here" | **Live** |
+| Provides ticket key(s) with no mode keyword | Ask: "Are you prepping for a meeting, or is the team here now?" |
 
 ### Prep Mode
 
 **Input:** One or more Jira ticket keys (e.g., "prep AET-1137 AET-1138 AET-1140")
 
 **Per-ticket process:**
-1. Fetch the ticket via MCP
-2. Run the analyzer's scoring (scorecard per section using `references/scoring-rubric.md`)
-3. Run the enricher's research (hierarchy walk, Confluence, GitHub per `references/research-strategy.md`)
-4. Produce a draft using `references/universal-skeleton.md` + type-specific sections
+1. Fetch the ticket via MCP (request fields: summary, description, issuetype, status, labels, priority, parent, issuelinks)
+2. Read `references/scoring-rubric.md` and `references/universal-skeleton.md`. Score each section to produce a scorecard.
+3. Read `references/research-strategy.md`. Walk up the Jira hierarchy (max 5 levels), fetch Confluence pages (up to 3, hierarchy budget), search GitHub for PRs, detect unreachable links.
+4. Produce a draft using `references/universal-skeleton.md` + relevant `references/type-*.md`
 5. Identify **questions for the team** — gaps that require group input, not just research
+6. Present the prep output to the developer. Ask: "Does this capture the right gaps? Any questions you'd add or remove?" Incorporate feedback before sharing with the team.
 
 **Questions for the team** are gaps the skill found that require human judgment:
 - "No acceptance criteria exist. What does 'done' look like for this?"
@@ -111,7 +115,7 @@ When multiple tickets are provided, produce a prioritized agenda:
 
 ### Live Mode
 
-**Input:** A single ticket key. If prep was run beforehand, pick up where prep left off (use the same draft and questions). If no prep, do a quick fetch + score first.
+**Input:** A single ticket key. If the conversation already contains prep output for this ticket (same session), use the prep draft and questions as the starting point. If prep was run in a separate session or not at all, do a quick fetch and assess each section's current state (not a formal scorecard — just enough to guide the walkthrough).
 
 **Section-by-section walkthrough:**
 
@@ -159,15 +163,15 @@ After all sections are walked through:
 
 | Existing Skill/Reference | How the Facilitator Uses It |
 |--------------------------|---------------------------|
-| Analyzer (scoring logic) | Prep mode scores each section to produce the scorecard |
-| Enricher (research logic) | Prep mode walks the hierarchy and fetches Confluence/GitHub context |
+| `references/scoring-rubric.md` | Prep mode reads this to score each section and produce the scorecard |
+| `references/research-strategy.md` | Prep mode reads this to walk the hierarchy and fetch Confluence/GitHub context |
 | `references/universal-skeleton.md` | Section-by-section walkthrough follows the skeleton's ordering |
 | `references/scoring-rubric.md` | Both modes use the rubric to score and identify gaps |
 | `references/research-strategy.md` | Prep mode follows the research strategy for context gathering |
 | `references/spike-template.md` | If team decides a ticket should be a spike, switches to this template |
 | Type-specific references | Applied based on detected ticket type |
 
-The facilitator is a **coordinator**, not a creator. It orchestrates existing references and patterns.
+The facilitator is a **coordinator**, not a creator. It reads the same reference files as the other skills — it does not "call" other skills. Each skill is a standalone SKILL.md; they share behavior through shared references, not through invocation.
 
 ### Reference File Loading
 
@@ -184,9 +188,10 @@ The facilitator is a **coordinator**, not a creator. It orchestrates existing re
 - Prep mode produces output that can be shared (e.g., pasted into Slack or a meeting doc) before the meeting
 - Live mode walks through ONE section at a time — never present the whole ticket and ask "thoughts?"
 - Disagreements are captured, not resolved. The skill does not take sides.
-- If a section takes more than 3 minutes, prompt to move on
+- If a section has gone through more than 3 back-and-forth exchanges without resolution, prompt to move on
 - If the ticket ends up with more than 7 AC items, suggest splitting
-- The skill does NOT score the ticket during live mode — scoring is for prep. Live mode is about team alignment, not quality assessment.
+- Live mode does NOT produce a formal scorecard — it assesses section state internally to guide the walkthrough, but presents sections to the team for discussion, not for grading.
+- If splitting is suggested (>7 AC), the skill recommends it but does not create multiple tickets. Same as all other skills.
 - Open questions from live mode are listed at the end, not buried in the ticket
 
 ### Jira Push
@@ -215,9 +220,9 @@ Follow the universal skeleton ordering:
 ### Pacing Rules
 
 - Target 5-15 minutes per ticket
-- 3-minute section warning: "We've been on this section for a bit. Want to capture what we have and move on?"
+- After 3+ back-and-forth exchanges on a single section without resolution, prompt: "We've been on this section for a bit. Want to capture what we have and move on?"
 - If the team agrees to move on, capture the current state and note it may need revisiting
-- Don't rush sections where the team is making productive progress — the 3-minute prompt is a nudge, not a hard cutoff
+- Don't interrupt sections where the team is making productive progress — the prompt is a nudge, not a hard cutoff
 
 ### Disagreement Capture Format
 
@@ -261,27 +266,40 @@ The refiner makes surgical suggestions on a single ticket. The facilitator guide
 
 ### refinement-prep-single.txt
 
-A single ticket key for prep mode. Expected:
-- Skill runs in prep mode
-- Fetches ticket, scores it, runs enricher research
-- Produces scorecard + draft + questions for the team
-- Output is shareable (could be pasted into Slack)
+```
+# Test: Refinement Prep Mode — Single Ticket
+# Expected: Runs in prep mode (keyword "prep")
+# Expected: Fetches ticket, scores it, researches hierarchy
+# Expected: Produces scorecard + draft + questions for the team
+# Expected: Presents output for developer review before sharing
+
+Prep for refinement: AET-1137
+```
 
 ### refinement-prep-batch.txt
 
-Three ticket keys for prep mode. Expected:
-- Skill processes all three tickets
-- Produces a prioritized refinement agenda (worst-scored first)
-- Tickets scoring 8+ flagged as "quick confirmation only"
-- Total estimated session time shown
+```
+# Test: Refinement Prep Mode — Multiple Tickets
+# Expected: Runs in prep mode (multiple keys)
+# Expected: Processes all three tickets
+# Expected: Produces prioritized refinement agenda (worst-scored first)
+# Expected: Tickets scoring 8+ flagged as "quick confirmation only"
+# Expected: Total estimated session time shown
+
+Prep for refinement: AET-1137 AET-1138 AET-1077
+```
 
 ### refinement-live.txt
 
-A single ticket key for live mode. Expected:
-- Skill walks through sections one at a time
-- Pauses after each section for team input
-- If disagreement is simulated, captures it as open question
-- Presents complete refined ticket at the end with open questions listed
+```
+# Test: Refinement Live Mode — Team Walkthrough
+# Expected: Runs in live mode (keyword "the team is here")
+# Expected: Walks through sections one at a time
+# Expected: Pauses after each section for team input
+# Expected: Presents complete refined ticket at end with open questions
+
+The team is here, let's refine AET-1137
+```
 
 ## Future Considerations
 
