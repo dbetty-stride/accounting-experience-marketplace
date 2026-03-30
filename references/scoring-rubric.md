@@ -78,6 +78,9 @@ Does not score directly. Adds context to tickets that the other skills then eval
 ### Chaos-to-Ticket
 Uses this rubric indirectly when drafting structured tickets (high/medium signal). The universal skeleton sections and their quality criteria guide the extraction of persona, capability, context, and AC from unstructured input. Does not apply the rubric to spike templates.
 
+### Facilitator
+Prep mode reads this rubric to score each section and produce a scorecard with gap analysis. Live mode does not produce a formal scorecard — it uses section definitions internally to guide the walkthrough, presenting sections to the team for discussion rather than grading.
+
 ## Examples
 
 ### Example 1: Well-Scored Ticket (Score: 10)
