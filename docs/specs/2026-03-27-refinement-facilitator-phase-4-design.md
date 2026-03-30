@@ -147,7 +147,7 @@ When the team disagrees, do NOT try to resolve it:
 **Pacing:**
 
 Read `references/refinement-guide.md` for pacing rules:
-- If the team spends more than 3 minutes on a section, prompt: "We've been on this section for a bit. Want to capture what we have and move on?"
+- If the team has gone through more than 3 back-and-forth exchanges on a section without resolution, prompt: "We've been on this section for a bit. Want to capture what we have and move on?"
 - Target: 5-15 minutes per ticket total
 - If the ticket has more than 7 AC items after walkthrough, suggest splitting
 
